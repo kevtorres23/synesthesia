@@ -4,10 +4,10 @@ import { colors, fonts } from "@/constants/theme";
 
 // Placeholder so the Initial screen's button has somewhere to go.
 // Replace with the real Home design (Figma frame "Home").
-export default function Home() {
+export default function Cart() {
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Home (coming soon)</Text>
+      <Text style={styles.text}>Cart (coming soon)</Text>
     </View>
   );
 }
