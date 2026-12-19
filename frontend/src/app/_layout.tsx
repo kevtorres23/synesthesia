@@ -1,5 +1,7 @@
 import {
+  Geologica_300Light,
   Geologica_400Regular,
+  Geologica_500Medium,
   Geologica_600SemiBold,
   useFonts,
 } from "@expo-google-fonts/geologica";
@@ -13,7 +15,9 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
+    Geologica_300Light,
     Geologica_400Regular,
+    Geologica_500Medium,
     Geologica_600SemiBold,
   });
 

@@ -35,7 +35,7 @@ export default function Initial() {
         </Text>
 
         {/* `replace` so the back gesture on Home doesn't return to this welcome screen */}
-        <Link href="/(tabs)/(home)/" replace asChild>
+        <Link href="/home" replace asChild>
           <Button label="Entrar a la app" />
         </Link>
       </View>
