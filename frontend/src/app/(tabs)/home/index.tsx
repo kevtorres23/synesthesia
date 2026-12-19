@@ -51,7 +51,7 @@ export default function Home() {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: (Platform.OS === "android" ? insets.top : 50) + 16,
+          paddingTop: (Platform.OS === "android" ? insets.top : 0) + 16,
         },
       ]}
       keyboardDismissMode="on-drag"
@@ -139,7 +139,6 @@ const styles = StyleSheet.create({
   content: {
     gap: 35,
     paddingHorizontal: SCREEN_PADDING,
-    paddingBottom: 100,
   },
   header: {
     flexDirection: "row",

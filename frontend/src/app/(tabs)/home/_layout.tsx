@@ -1,11 +1,11 @@
 import { Stack } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
 
 export default function RootLayout() {
   return (
     <Stack>
       <Stack.Screen name="index" options={{headerShown: false, headerTitle: "Home"}} />
-      <Stack.Screen name="profile" options={{headerShown: true, headerTitleStyle: {color: "#fff"}, headerTitle: "Profile"}}/>
+      {/* The Profile screen draws its own top bar (title + back button), as in Figma. */}
+      <Stack.Screen name="profile" options={{headerShown: false, headerTitle: "Profile"}}/>
     </Stack>
   );
 }

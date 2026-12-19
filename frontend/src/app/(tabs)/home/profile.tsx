@@ -1,27 +1,290 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { Fragment } from "react";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AlbumCard } from "@/components/AlbumCard";
+import { Button } from "@/components/Button";
+import { FilterTag } from "@/components/FilterTag";
 import { colors, fonts } from "@/constants/theme";
+import { albums } from "@/data/albums";
+import { currentUser } from "@/data/user";
 
-// Placeholder so the Initial screen's button has somewhere to go.
-// Replace with the real Home design (Figma frame "Home").
+const SCREEN_PADDING = 25;
+const AVATAR_RING_SIZE = 112;
+const AVATAR_RING_BORDER = 3;
+const AVATAR_SIZE = 98;
+const EDIT_BADGE_SIZE = 34;
+
 export default function Profile() {
+  const insets = useSafeAreaInsets();
+
+  const user = currentUser;
+  const collection = albums.filter((album) => user.collectionIds.includes(album.id));
+  const stats = [
+    { label: "Albums", value: user.stats.albums },
+    { label: "Wishlist", value: user.stats.wishlist },
+    { label: "Orders", value: user.stats.orders },
+  ];
+
+  // TODO(Kevin): profile picture picker flow.
+  function handleEditAvatar() {}
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Profile (coming soon)</Text>
+    // Same top inset handling as Home: see the comment in home/index.tsx.
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: (Platform.OS === "android" ? insets.top : 1) + 16 },
+      ]}
+    >
+      <StatusBar style="light" />
+
+      <View style={styles.topBar}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          onPress={() => router.back()}
+          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+        >
+          <Image source={require("@/assets/images/arrow-left.svg")} style={styles.backIcon} />
+        </Pressable>
+        <Text style={styles.title}>My Profile</Text>
+      </View>
+
+      <View style={styles.identity}>
+        <View style={styles.avatarRing}>
+          <Image source={user.avatar} style={styles.avatar} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Change profile picture"
+            onPress={handleEditAvatar}
+            style={({ pressed }) => [styles.editBadge, pressed && styles.pressed]}
+          >
+            <Image source={require("@/assets/images/pencil.svg")} style={styles.editIcon} />
+          </Pressable>
+        </View>
+
+        <View style={styles.nameBlock}>
+          <Text style={styles.name}>{user.name}</Text>
+          <Text style={styles.handle}>
+            @{user.handle} · Member since {user.memberSince}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.stats}>
+        {stats.map((stat, index) => (
+          <Fragment key={stat.label}>
+            {index > 0 && <View style={styles.divider} />}
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{stat.value}</Text>
+              <Text style={styles.statLabel}>{stat.label}</Text>
+            </View>
+          </Fragment>
+        ))}
+      </View>
+
+      <View style={styles.section}>
+        {/* TODO: open a genre picker once favorite genres are stored in Supabase */}
+        <SectionHeader title="Favorite genres" actionLabel="Edit" />
+        <View style={styles.tags}>
+          {user.favoriteGenres.map((genre) => (
+            <FilterTag key={genre} label={genre} selected />
+          ))}
+          <FilterTag label="+ Add" />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        {/* TODO: navigate to the full collection screen once it exists */}
+        <SectionHeader title="My collection" actionLabel="See all" />
+        <View style={styles.collectionRow}>
+          {collection.map((album) => (
+            <AlbumCard key={album.id} album={album} style={styles.collectionCard} />
+          ))}
+        </View>
+      </View>
+
+      {/* TODO: sign out with Supabase auth */}
+      <Button label="Log out" variant="ghost" />
+    </ScrollView>
+  );
+}
+
+type SectionHeaderProps = {
+  title: string;
+  actionLabel: string;
+  onActionPress?: () => void;
+};
+
+function SectionHeader({ title, actionLabel, onActionPress }: SectionHeaderProps) {
+  return (
+    <View style={styles.sectionHeader}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <Pressable accessibilityRole="button" onPress={onActionPress} hitSlop={8}>
+        {({ pressed }) => (
+          <Text style={[styles.sectionAction, pressed && styles.pressed]}>{actionLabel}</Text>
+        )}
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
     backgroundColor: colors.slate900,
   },
-  text: {
+  content: {
+    gap: 30,
+    paddingHorizontal: SCREEN_PADDING,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+
+  // Top bar: centered title, back button pinned to the left edge.
+  topBar: {
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  backButton: {
+    position: "absolute",
+    left: 0,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.slate800,
+  },
+  backIcon: {
+    width: 22,
+    height: 22,
+  },
+  title: {
     fontFamily: fonts.semiBold,
+    fontSize: 28,
+    color: colors.slate50,
+  },
+
+  // Identity: avatar with edit badge, name and handle.
+  identity: {
+    alignItems: "center",
+    gap: 16,
+  },
+  avatarRing: {
+    width: AVATAR_RING_SIZE,
+    height: AVATAR_RING_SIZE,
+    borderRadius: AVATAR_RING_SIZE / 2,
+    borderWidth: AVATAR_RING_BORDER,
+    borderColor: colors.rose500,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatar: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+  },
+  editBadge: {
+    position: "absolute",
+    // Figma places the badge at 77,77 from the ring's outer edge. In React Native,
+    // absolute children are positioned from inside the border, so subtract it.
+    left: 77 - AVATAR_RING_BORDER,
+    top: 77 - AVATAR_RING_BORDER,
+    width: EDIT_BADGE_SIZE,
+    height: EDIT_BADGE_SIZE,
+    borderRadius: EDIT_BADGE_SIZE / 2,
+    borderWidth: 3,
+    borderColor: colors.slate900,
+    backgroundColor: colors.rose500,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  editIcon: {
+    width: 16,
+    height: 16,
+  },
+  nameBlock: {
+    alignItems: "center",
+    gap: 6,
+  },
+  name: {
+    fontFamily: fonts.semiBold,
+    fontSize: 24,
+    color: colors.slate50,
+  },
+  handle: {
+    fontFamily: fonts.light,
+    fontSize: 14,
+    color: colors.slate400,
+  },
+
+  // Stats card.
+  stats: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 8,
+    paddingVertical: 18,
+    borderRadius: 20,
+    backgroundColor: colors.slate800,
+  },
+  stat: {
+    flex: 1,
+    alignItems: "center",
+    gap: 4,
+  },
+  statValue: {
+    fontFamily: fonts.semiBold,
+    fontSize: 22,
+    color: colors.slate50,
+  },
+  statLabel: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: colors.slate400,
+  },
+  divider: {
+    width: 1,
+    height: 36,
+    backgroundColor: colors.slate700,
+  },
+
+  // Sections (Favorite genres, My collection).
+  section: {
+    gap: 16,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  sectionTitle: {
+    fontFamily: fonts.medium,
     fontSize: 20,
-    color: colors.white,
+    color: colors.slate50,
+  },
+  sectionAction: {
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    color: colors.rose500,
+  },
+  tags: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  collectionRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  collectionCard: {
+    flex: 1,
   },
 });
