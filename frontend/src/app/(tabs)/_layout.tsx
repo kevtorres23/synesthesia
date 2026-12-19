@@ -12,7 +12,7 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Icon sf={{default: "cart", selected: "cart.fill"}} md="box" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="wished">
-        <NativeTabs.Trigger.Label>Carrito</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Deseados</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{default: "heart", selected: "heart.fill"}} md="box" />
       </NativeTabs.Trigger>
     </NativeTabs>
