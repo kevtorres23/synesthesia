@@ -1,13 +1,21 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Fragment } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Fragment, useState } from "react";
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
+import * as ImagePicker from "expo-image-picker";
 import { AlbumCard } from "@/components/AlbumCard";
 import { Button } from "@/components/Button";
 import { FilterTag } from "@/components/FilterTag";
+import { Host, LoadingIndicator } from "@expo/ui/jetpack-compose";
 import { colors, fonts } from "@/constants/theme";
 import { albums } from "@/data/albums";
 import { currentUser } from "@/data/user";
@@ -21,8 +29,14 @@ const EDIT_BADGE_SIZE = 34;
 export default function Profile() {
   const insets = useSafeAreaInsets();
 
+  // Stateful variables.
+  const [isPickerLoading, setIsPickerLoading] = useState(false);
+  const [selectedImage, setSelectedImage] = useState("");
+
   const user = currentUser;
-  const collection = albums.filter((album) => user.collectionIds.includes(album.id));
+  const collection = albums.filter((album) =>
+    user.collectionIds.includes(album.id),
+  );
   const stats = [
     { label: "Albums", value: user.stats.albums },
     { label: "Wishlist", value: user.stats.wishlist },
@@ -30,7 +44,27 @@ export default function Profile() {
   ];
 
   // TODO(Kevin): profile picture picker flow.
-  function handleEditAvatar() {}
+  async function handleEditAvatar() {
+    try {
+      setIsPickerLoading(true);
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        quality: 1,
+      });
+
+      if (!result.canceled) {
+        console.log(result);
+        setSelectedImage(result.assets[0].uri);
+      } else {
+        alert("No seleccionaste ninguna imagen");
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsPickerLoading(false);
+    }
+  }
 
   return (
     // Same top inset handling as Home: see the comment in home/index.tsx.
@@ -48,9 +82,15 @@ export default function Profile() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
           onPress={() => router.back()}
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.backButton,
+            pressed && styles.pressed,
+          ]}
         >
-          <Image source={require("@/assets/images/arrow-left.svg")} style={styles.backIcon} />
+          <Image
+            source={require("@/assets/images/arrow-left.svg")}
+            style={styles.backIcon}
+          />
         </Pressable>
         <Text style={styles.title}>My Profile</Text>
       </View>
@@ -62,9 +102,19 @@ export default function Profile() {
             accessibilityRole="button"
             accessibilityLabel="Change profile picture"
             onPress={handleEditAvatar}
-            style={({ pressed }) => [styles.editBadge, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.editBadge,
+              pressed && styles.pressed,
+            ]}
           >
-            <Image source={require("@/assets/images/pencil.svg")} style={styles.editIcon} />
+            {!isPickerLoading ? (
+              <Image
+                source={require("@/assets/images/pencil.svg")}
+                style={styles.editIcon}
+              />
+            ) : (
+              <Text style={{color: "white"}}>...</Text>
+            )}
           </Pressable>
         </View>
 
@@ -104,7 +154,11 @@ export default function Profile() {
         <SectionHeader title="My collection" actionLabel="See all" />
         <View style={styles.collectionRow}>
           {collection.map((album) => (
-            <AlbumCard key={album.id} album={album} style={styles.collectionCard} />
+            <AlbumCard
+              key={album.id}
+              album={album}
+              style={styles.collectionCard}
+            />
           ))}
         </View>
       </View>
@@ -121,13 +175,19 @@ type SectionHeaderProps = {
   onActionPress?: () => void;
 };
 
-function SectionHeader({ title, actionLabel, onActionPress }: SectionHeaderProps) {
+function SectionHeader({
+  title,
+  actionLabel,
+  onActionPress,
+}: SectionHeaderProps) {
   return (
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>{title}</Text>
       <Pressable accessibilityRole="button" onPress={onActionPress} hitSlop={8}>
         {({ pressed }) => (
-          <Text style={[styles.sectionAction, pressed && styles.pressed]}>{actionLabel}</Text>
+          <Text style={[styles.sectionAction, pressed && styles.pressed]}>
+            {actionLabel}
+          </Text>
         )}
       </Pressable>
     </View>
