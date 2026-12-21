@@ -4,7 +4,7 @@ import { CartAlbum } from "./types";
 type CartState = {
     albumList: CartAlbum[],
     addAlbum: (prevList: CartAlbum[], album: CartAlbum) => void;
-    removeAlbum: (prevList: CartAlbum[], albumId: number) => void;
+    removeAlbum: (prevList: CartAlbum[], albumId: string) => void;
 };
 
 export const useCart = create<CartState>()((set) => ({
