@@ -115,7 +115,9 @@ export default function Home() {
         {visibleAlbums.length > 0 ? (
           <View style={styles.grid}>
             {visibleAlbums.map((album) => (
-              // TODO: navigate to the album detail screen once it exists
+              // TODO(Kevin): open the Album Details screen (src/app/album/[id].tsx).
+              // Hint: wrap the card in <Link href={{ pathname: "/album/[id]", params: { id: album.id } }} asChild>,
+              // like the avatar → profile Link above. Move the `key` to the Link.
               <AlbumCard
                 key={album.id}
                 album={album}
