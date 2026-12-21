@@ -36,6 +36,8 @@ export default function RootLayout() {
       <Stack.Screen name="index" options={{ headerShown: false, headerTitle: "Inicio" }} />
       {/* Hide the header from the tab pages*/}
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      {/* Album Details covers the tab bar and draws its own top bar, as in Figma. */}
+      <Stack.Screen name="album/[id]" options={{ headerShown: false }} />
     </Stack>
   );
 }

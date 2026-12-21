@@ -15,7 +15,6 @@ import * as ImagePicker from "expo-image-picker";
 import { AlbumCard } from "@/components/AlbumCard";
 import { Button } from "@/components/Button";
 import { FilterTag } from "@/components/FilterTag";
-import { Host, LoadingIndicator } from "@expo/ui/jetpack-compose";
 import { colors, fonts } from "@/constants/theme";
 import { albums } from "@/data/albums";
 import { currentUser } from "@/data/user";
