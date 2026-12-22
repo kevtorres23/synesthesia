@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { colors } from "@/constants/theme";
 
 // Same setup as the home tab: a Stack inside the tab gives the screen the same
 // safe-area handling as Home, and lets us push Checkout on top of Cart later.
@@ -8,6 +9,20 @@ export default function CartLayout() {
       {/* The Cart screen draws its own top bar (back button, title, clear cart), as in Figma. */}
       <Stack.Screen name="index" options={{ headerShown: false, headerTitle: "Cart" }} />
       <Stack.Screen name="checkout" options={{ headerShown: false, headerTitle: "Checkout" }} />
+      {/* A native bottom sheet over Checkout, as tall as its content. It draws
+          its own grabber handle, as in Figma. */}
+      <Stack.Screen
+        name="payment-method"
+        options={{
+          headerShown: false,
+          headerTitle: "Payment method",
+          presentation: "formSheet",
+          sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: false,
+          sheetCornerRadius: 28,
+          contentStyle: { backgroundColor: colors.slate800 },
+        }}
+      />
     </Stack>
   );
 }

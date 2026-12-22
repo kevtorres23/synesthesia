@@ -4,25 +4,26 @@ import { StatusBar } from "expo-status-bar";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
+import { CardBrand } from "@/components/CardBrand";
 import { colors, fonts } from "@/constants/theme";
 import { currentUser } from "@/data/user";
 import { useCart } from "@/utils/cart-store";
 import { pluralize, useCartSummary } from "@/utils/cart-summary";
 import { formatPrice } from "@/utils/format";
+import { useSelectedPaymentMethod } from "@/utils/payment-store";
 import { useHideTabBar } from "@/utils/tab-bar";
 
 const SCREEN_PADDING = 25;
 const MAX_THUMBNAILS = 3;
 const PAY_BAR_HEIGHT = 80;
 const PAY_BAR_MARGIN = 16;
-// Visa's brand navy, used only on the card badge: not part of our palette.
-const VISA_NAVY = "#1A1F70";
 
 export default function Checkout() {
   const insets = useSafeAreaInsets();
   const { lines, itemCount, subtotal, shipping, taxes, total } = useCartSummary();
   const clearCart = useCart((state) => state.clearCart);
-  const { shippingAddress: address, paymentMethod: card } = currentUser;
+  const address = currentUser.shippingAddress;
+  const card = useSelectedPaymentMethod();
 
   // The Figma frame has no tab bar, and hiding it keeps the pay bar clear.
   useHideTabBar();
@@ -117,15 +118,13 @@ export default function Checkout() {
               <Text style={styles.securedText}>Secured by Stripe</Text>
             </View>
           </View>
-          {/* TODO: open the payment method sheet (Figma frame 46:208) */}
           <Pressable
             accessibilityRole="button"
+            onPress={() => router.push("/cart/payment-method")}
             accessibilityLabel={`${card.brand} ending in ${card.last4}. Change payment method`}
             style={({ pressed }) => [styles.card, styles.paymentCard, pressed && styles.pressed]}
           >
-            <View style={styles.cardBrand}>
-              <Text style={styles.cardBrandText}>{card.brand.toUpperCase()}</Text>
-            </View>
+            <CardBrand brand={card.brand} />
             <View style={styles.cardInfo}>
               <Text style={styles.cardTitle}>
                 {card.brand} •••• {card.last4}
@@ -293,19 +292,6 @@ const styles = StyleSheet.create({
   },
   paymentCard: {
     alignItems: "center",
-  },
-  cardBrand: {
-    width: 48,
-    height: 32,
-    borderRadius: 6,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.slate50,
-  },
-  cardBrandText: {
-    fontFamily: fonts.semiBold,
-    fontSize: 12,
-    color: VISA_NAVY,
   },
   cardInfo: {
     flex: 1,

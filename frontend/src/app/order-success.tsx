@@ -7,6 +7,7 @@ import { Button } from "@/components/Button";
 import { colors, fonts } from "@/constants/theme";
 import { currentUser } from "@/data/user";
 import { formatDateRange, formatPrice } from "@/utils/format";
+import { useSelectedPaymentMethod } from "@/utils/payment-store";
 
 const SCREEN_PADDING = 25;
 // Standard shipping: arrives 1 to 3 days after the order (placeholder rule).
@@ -32,12 +33,13 @@ export default function OrderSuccess() {
     totalCents: string;
   }>();
   const total = Number(totalCents);
+  // Hooks go before the early return below: same order on every render.
+  const card = useSelectedPaymentMethod();
 
   // Opened without an order (e.g. a deep link): nothing to confirm.
   if (!orderNumber || !Number.isFinite(total)) return <Redirect href="/home" />;
 
   const firstName = currentUser.name.split(" ")[0];
-  const card = currentUser.paymentMethod;
   const today = new Date();
   const delivery = formatDateRange(
     addDays(today, DELIVERY_MIN_DAYS),
