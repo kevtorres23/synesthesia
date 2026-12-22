@@ -12,7 +12,6 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import { AlbumCard } from "@/components/AlbumCard";
 import { FilterTag } from "@/components/FilterTag";
 import { SearchBar } from "@/components/SearchBar";
@@ -115,14 +114,12 @@ export default function Home() {
         {visibleAlbums.length > 0 ? (
           <View style={styles.grid}>
             {visibleAlbums.map((album) => (
-              // TODO(Kevin): open the Album Details screen (src/app/album/[id].tsx).
-              // Hint: wrap the card in <Link href={{ pathname: "/album/[id]", params: { id: album.id } }} asChild>,
-              // like the avatar → profile Link above. Move the `key` to the Link.
-              <AlbumCard
-                key={album.id}
-                album={album}
-                style={{ width: cardWidth }}
-              />
+              <Link key={album.id} href={{pathname: "/album/[id]", params: { id: album.id }}} asChild>
+                <AlbumCard
+                  album={album}
+                  style={{ width: cardWidth }}
+                />
+              </Link>
             ))}
           </View>
         ) : (

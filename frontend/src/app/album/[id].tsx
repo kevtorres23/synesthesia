@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -11,36 +11,52 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import { Button } from "@/components/Button";
 import { FilterTag } from "@/components/FilterTag";
 import { colors, fonts } from "@/constants/theme";
-import { albums, formats } from "@/data/albums";
+import { albums, Format, formats } from "@/data/albums";
 import { formatDuration, formatPrice, formatTotalLength } from "@/utils/format";
+import { CartItem } from "@/utils/types";
+import { useCart } from "@/utils/cart-store";
 
 const SCREEN_PADDING = 25;
-// The cover + vinyl artwork is drawn at its Figma size, then scaled down on
-// screens narrower than the 390pt design frame.
 const COVER_STACK_WIDTH = 340;
 const COVER_STACK_HEIGHT = 300;
 const VINYL_BORDER = 1;
 const PURCHASE_BAR_HEIGHT = 80;
 const PURCHASE_BAR_MARGIN = 16;
-const VISIBLE_TRACKS = 4;
 
-// Rings on the vinyl, from the outside in: Figma offset (from the vinyl's outer edge) and size.
+// Rings on the vinyl, from the outside in.
 const grooves = [
-  { offset: 17, size: 234, source: require("@/assets/images/vinyl/groove-1.svg") },
-  { offset: 35, size: 198, source: require("@/assets/images/vinyl/groove-2.svg") },
-  { offset: 53, size: 162, source: require("@/assets/images/vinyl/groove-3.svg") },
-  { offset: 70, size: 128, source: require("@/assets/images/vinyl/groove-4.svg") },
+  {
+    offset: 17,
+    size: 234,
+    source: require("@/assets/images/vinyl/groove-1.svg"),
+  },
+  {
+    offset: 35,
+    size: 198,
+    source: require("@/assets/images/vinyl/groove-2.svg"),
+  },
+  {
+    offset: 53,
+    size: 162,
+    source: require("@/assets/images/vinyl/groove-3.svg"),
+  },
+  {
+    offset: 70,
+    size: 128,
+    source: require("@/assets/images/vinyl/groove-4.svg"),
+  },
 ];
 
 // Dynamic route: the [id] in the filename matches /album/purple-light, /album/advent, ...
 export default function AlbumDetails() {
+  const addAlbumToCart = useCart((cartState) => cartState.addAlbum);
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const [selectedFormat, setSelectedFormat] = useState<Format>("Vinyl");
 
   const album = albums.find((a) => a.id === id);
 
@@ -58,14 +74,36 @@ export default function AlbumDetails() {
     );
   }
 
-  const totalSeconds = album.tracks.reduce((sum, track) => sum + track.durationSeconds, 0);
+  function onAddToCart() {
+    if (!album) return;
+
+    const addedAlbum: CartItem = {
+      id: album.id,
+      quantity: 1,
+      format: selectedFormat,
+    };
+
+    addAlbumToCart(addedAlbum);
+  }
+
+  const totalSeconds = album.tracks.reduce(
+    (sum, track) => sum + track.durationSeconds,
+    0,
+  );
   const stats = [
     { label: "Released", value: String(album.year) },
     { label: "Tracks", value: String(album.tracks.length) },
     { label: "Length", value: formatTotalLength(totalSeconds) },
   ];
-  const coverScale = Math.min(1, (width - SCREEN_PADDING * 2) / COVER_STACK_WIDTH);
+  const coverScale = Math.min(
+    1,
+    (width - SCREEN_PADDING * 2) / COVER_STACK_WIDTH,
+  );
   const purchaseBarBottom = insets.bottom + PURCHASE_BAR_MARGIN;
+
+  function onChangeFormat(newFormat: Format) {
+    setSelectedFormat(newFormat);
+  }
 
   return (
     <View style={styles.screen}>
@@ -86,30 +124,42 @@ export default function AlbumDetails() {
             accessibilityRole="button"
             accessibilityLabel="Go back"
             onPress={() => router.back()}
-            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.iconButton,
+              pressed && styles.pressed,
+            ]}
           >
-            <Image source={require("@/assets/images/arrow-left.svg")} style={styles.icon} />
+            <Image
+              source={require("@/assets/images/arrow-left.svg")}
+              style={styles.icon}
+            />
           </Pressable>
           <Text style={styles.topBarTitle}>Album details</Text>
           {/* TODO: add/remove from the wishlist once it's stored in Supabase */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Add to wishlist"
-            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.iconButton,
+              pressed && styles.pressed,
+            ]}
           >
-            <Image source={require("@/assets/images/heart.svg")} style={styles.icon} />
+            <Image
+              source={require("@/assets/images/heart.svg")}
+              style={styles.icon}
+            />
           </Pressable>
         </View>
 
-        {/* The outer View takes the scaled size in the layout; the inner one is drawn at
-            design size and shrunk with a transform (transforms don't affect layout). */}
         <View
           style={{
             width: COVER_STACK_WIDTH * coverScale,
             height: COVER_STACK_HEIGHT * coverScale,
           }}
         >
-          <View style={[styles.coverStack, { transform: [{ scale: coverScale }] }]}>
+          <View
+            style={[styles.coverStack, { transform: [{ scale: coverScale }] }]}
+          >
             <View style={styles.vinyl}>
               {grooves.map((groove) => (
                 <Image
@@ -128,7 +178,11 @@ export default function AlbumDetails() {
                 />
               ))}
               {/* The label is the album's own cover art, cropped to a circle. */}
-              <Image source={album.cover} style={styles.vinylLabel} contentFit="cover" />
+              <Image
+                source={album.cover}
+                style={styles.vinylLabel}
+                contentFit="cover"
+              />
               <Image
                 source={require("@/assets/images/vinyl/spindle-hole.svg")}
                 style={styles.spindleHole}
@@ -148,18 +202,21 @@ export default function AlbumDetails() {
         <View style={styles.albumInfo}>
           <Text style={styles.albumTitle}>{album.title}</Text>
           <Text style={styles.artist}>{album.artist}</Text>
-          <Text style={styles.meta}>{[...album.styles, album.year].join(" · ")}</Text>
+          <Text style={styles.meta}>
+            {[...album.styles, album.year].join(" · ")}
+          </Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Format</Text>
           <View style={styles.formatOptions}>
-            {/* TODO(Kevin): make the format selectable.
-                Hint: keep it in state with useState<Format>("Vinyl") (import the Format
-                type from @/data/albums), the same way Home keeps the selected genre.
-                Then pass selected={format === f} and onPress={() => setFormat(f)}. */}
             {formats.map((f) => (
-              <FilterTag key={f} label={f} selected={f === "Vinyl"} />
+              <FilterTag
+                onPress={() => onChangeFormat(f)}
+                key={f}
+                label={f}
+                selected={selectedFormat === f.toLowerCase()}
+              />
             ))}
           </View>
         </View>
@@ -184,20 +241,20 @@ export default function AlbumDetails() {
         <View style={styles.tracklist}>
           <View style={styles.tracklistHeader}>
             <Text style={styles.sectionTitle}>Tracklist</Text>
-            {/* TODO: show the full tracklist (a modal or its own screen) */}
-            <Pressable accessibilityRole="button" hitSlop={8}>
-              {({ pressed }) => (
-                <Text style={[styles.seeAll, pressed && styles.pressed]}>See all</Text>
-              )}
-            </Pressable>
           </View>
 
-          {album.tracks.slice(0, VISIBLE_TRACKS).map((track, index, visible) => (
+          {/*I decided to show the full tracklist instead of just a part of it, as it was designed on Figma*/}
+          {album.tracks.map((track, index, visible) => (
             <View
               key={track.title}
-              style={[styles.trackRow, index < visible.length - 1 && styles.trackRowDivider]}
+              style={[
+                styles.trackRow,
+                index < visible.length - 1 && styles.trackRowDivider,
+              ]}
             >
-              <Text style={styles.trackNumber}>{String(index + 1).padStart(2, "0")}</Text>
+              <Text style={styles.trackNumber}>
+                {String(index + 1).padStart(2, "0")}
+              </Text>
               <Text
                 style={[
                   styles.trackTitle,
@@ -208,7 +265,9 @@ export default function AlbumDetails() {
               >
                 {track.title}
               </Text>
-              <Text style={styles.trackDuration}>{formatDuration(track.durationSeconds)}</Text>
+              <Text style={styles.trackDuration}>
+                {formatDuration(track.durationSeconds)}
+              </Text>
             </View>
           ))}
         </View>
@@ -220,7 +279,7 @@ export default function AlbumDetails() {
           <Text style={styles.priceValue}>{formatPrice(album.priceCents)}</Text>
         </View>
         {/* TODO: actually add the album (with the chosen format) to the cart */}
-        <Button label="Add to cart" onPress={() => router.navigate("/cart")} />
+        <Button label="Add to cart" onPress={onAddToCart} />
       </View>
     </View>
   );
