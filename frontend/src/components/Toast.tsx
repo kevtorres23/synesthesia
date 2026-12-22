@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
+import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
 
 import { colors, fonts } from "@/constants/theme";
 
@@ -14,13 +14,14 @@ type ToastProps = {
 
 // Success toast. There's no toast in Figma yet: it reuses the floating bar
 // look from Album Details and the check from the "Order Confirmed" screen.
-// Mount it to show it and unmount it to hide it: the entering/exiting props
+// Screens don't render this directly: call showToast from @/utils/toast-store,
+// and <Toaster /> mounts it. The entering/exiting props
 // are Reanimated layout animations that run on mount and unmount.
 export function Toast({ title, message, actionLabel, onAction, style }: ToastProps) {
   return (
     <Animated.View
-      entering={FadeInDown.duration(250)}
-      exiting={FadeOutDown.duration(200)}
+      entering={FadeInUp.duration(250)}
+      exiting={FadeOutUp.duration(200)}
       style={[styles.toast, style]}
       // Screen readers announce the toast as soon as it appears.
       accessibilityLiveRegion="polite"

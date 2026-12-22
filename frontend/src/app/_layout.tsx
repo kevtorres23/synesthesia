@@ -8,6 +8,8 @@ import {
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
+import { Toaster } from "@/components/Toaster";
 
 // Keep the native splash screen up until our fonts are ready,
 // so the user never sees text flash in the system font.
@@ -32,12 +34,22 @@ export default function RootLayout() {
   }
 
   return (
-    <Stack>
-      <Stack.Screen name="index" options={{ headerShown: false, headerTitle: "Inicio" }} />
-      {/* Hide the header from the tab pages*/}
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      {/* Album Details covers the tab bar and draws its own top bar, as in Figma. */}
-      <Stack.Screen name="album/[id]" options={{ headerShown: false }} />
-    </Stack>
+    <View style={styles.root}>
+      <Stack>
+        <Stack.Screen name="index" options={{ headerShown: false, headerTitle: "Inicio" }} />
+        {/* Hide the header from the tab pages*/}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        {/* Album Details covers the tab bar and draws its own top bar, as in Figma. */}
+        <Stack.Screen name="album/[id]" options={{ headerShown: false }} />
+      </Stack>
+      {/* After the navigator, so the global toast is drawn above every screen. */}
+      <Toaster />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
