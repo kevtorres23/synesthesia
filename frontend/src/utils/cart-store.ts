@@ -69,6 +69,7 @@ export const useCart = create<CartState>()(
     {
       name: "cart-storage",
       storage: createJSONStorage(() => Storage),
+      version: 1,
     },
   ),
 );
