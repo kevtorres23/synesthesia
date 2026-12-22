@@ -71,7 +71,7 @@ export default function Profile() {
       style={styles.screen}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: (Platform.OS === "android" ? insets.top : 1) + 16 },
+        { paddingTop: (Platform.OS === "android" ? insets.top : 0) + 16 },
       ]}
     >
       <StatusBar style="light" />
