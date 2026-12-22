@@ -15,6 +15,15 @@ export function formatDuration(totalSeconds: number): string {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+const monthDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+const dayOnly = new Intl.DateTimeFormat("en-US", { day: "numeric" });
+
+/** Dec 22 + Dec 24 → "Dec 22–24", Dec 31 + Jan 2 → "Dec 31–Jan 2" */
+export function formatDateRange(from: Date, to: Date): string {
+  const sameMonth = from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear();
+  return `${monthDay.format(from)}–${(sameMonth ? dayOnly : monthDay).format(to)}`;
+}
+
 /** 2460 → "41 min" */
 export function formatTotalLength(totalSeconds: number): string {
   return `${Math.round(totalSeconds / 60)} min`;

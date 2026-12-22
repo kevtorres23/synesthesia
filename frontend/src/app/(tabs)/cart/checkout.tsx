@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { colors, fonts } from "@/constants/theme";
 import { currentUser } from "@/data/user";
+import { useCart } from "@/utils/cart-store";
 import { pluralize, useCartSummary } from "@/utils/cart-summary";
 import { formatPrice } from "@/utils/format";
 import { useHideTabBar } from "@/utils/tab-bar";
@@ -20,6 +21,7 @@ const VISA_NAVY = "#1A1F70";
 export default function Checkout() {
   const insets = useSafeAreaInsets();
   const { lines, itemCount, subtotal, shipping, taxes, total } = useCartSummary();
+  const clearCart = useCart((state) => state.clearCart);
   const { shippingAddress: address, paymentMethod: card } = currentUser;
 
   // The Figma frame has no tab bar, and hiding it keeps the pay bar clear.
@@ -38,6 +40,18 @@ export default function Checkout() {
   // Same album in two formats = two cart lines but one cover.
   const covers = [...new Map(lines.map((line) => [line.id, line.album])).values()];
   const thumbnails = covers.slice(0, MAX_THUMBNAILS);
+
+  // Fake payment until Stripe is set up: every payment succeeds.
+  function onPay() {
+    // Placeholder order number: Supabase will create the real order.
+    const orderNumber = `SY-${Math.floor(10000 + Math.random() * 90000)}`;
+    // Order matters: first take Checkout off the cart stack (back to Cart),
+    // then show the success screen, and only then empty the cart. Emptying it
+    // first would make this screen render its <Redirect> mid-navigation.
+    router.dismissAll();
+    router.push({ pathname: "/order-success", params: { orderNumber, totalCents: total } });
+    clearCart();
+  }
 
   // Android already pads the bottom safe area for tab screens; iOS doesn't.
   const payBarBottom = (Platform.OS === "ios" ? insets.bottom : 0) + PAY_BAR_MARGIN;
@@ -155,8 +169,8 @@ export default function Checkout() {
           <Text style={styles.payBarLabel}>Total</Text>
           <Text style={styles.payBarAmount}>{formatPrice(total)}</Text>
         </View>
-        {/* TODO: pay with Stripe, then go to the success screen (Figma frame 46:316) */}
-        <Button label="Pay now" />
+        {/* TODO: pay with Stripe (PaymentSheet + a Supabase Edge Function) */}
+        <Button label="Pay now" onPress={onPay} />
       </View>
     </View>
   );
