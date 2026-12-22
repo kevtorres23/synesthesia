@@ -46,12 +46,15 @@ export default function Checkout() {
     <View style={styles.screen}>
       <StatusBar style="light" />
 
-      {/* Same top inset handling as Home: see the comment in home/index.tsx. */}
+      {/* Unlike Cart and Home, this ScrollView isn't the screen's root view (the
+          pay bar sits next to it), so iOS doesn't add the safe-area insets for us.
+          We turn that off and add the top inset ourselves on both platforms. */}
       <ScrollView
+        contentInsetAdjustmentBehavior="never"
         contentContainerStyle={[
           styles.content,
           {
-            paddingTop: (Platform.OS === "android" ? insets.top : 0) + 16,
+            paddingTop: insets.top + 16,
             // Leave room so the last content can scroll above the floating pay bar.
             paddingBottom: payBarBottom + PAY_BAR_HEIGHT + 28,
           },
