@@ -215,7 +215,7 @@ export default function AlbumDetails() {
                 onPress={() => onChangeFormat(f)}
                 key={f}
                 label={f}
-                selected={selectedFormat === f.toLowerCase()}
+                selected={selectedFormat === f}
               />
             ))}
           </View>
