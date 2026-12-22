@@ -1,11 +1,10 @@
 // DECLARATION OF GLOBALLY USED TYPES.
 
+import { Format } from "@/data/albums";
 import type { ImageProps } from "react-native";
 
-export type CartAlbum = {
-    id?: string,
-    name?: string,
-    cover?: ImageProps["source"],
-    quantity?: number,
-    price?: number,
+export type CartItem = {
+    id: string,
+    format: Format,
+    quantity: number,
 };

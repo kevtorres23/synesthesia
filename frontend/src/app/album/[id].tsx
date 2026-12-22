@@ -1,5 +1,4 @@
 import { Image } from "expo-image";
-import { ImageProps } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Fragment, useState } from "react";
@@ -15,9 +14,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { FilterTag } from "@/components/FilterTag";
 import { colors, fonts } from "@/constants/theme";
-import { albums, formats } from "@/data/albums";
+import { albums, Format, formats } from "@/data/albums";
 import { formatDuration, formatPrice, formatTotalLength } from "@/utils/format";
-import { CartAlbum } from "@/utils/types";
+import { CartItem } from "@/utils/types";
 import { useCart } from "@/utils/cart-store";
 
 const SCREEN_PADDING = 25;
@@ -26,7 +25,6 @@ const COVER_STACK_HEIGHT = 300;
 const VINYL_BORDER = 1;
 const PURCHASE_BAR_HEIGHT = 80;
 const PURCHASE_BAR_MARGIN = 16;
-const VISIBLE_TRACKS = 4;
 
 // Rings on the vinyl, from the outside in.
 const grooves = [
@@ -54,10 +52,11 @@ const grooves = [
 
 // Dynamic route: the [id] in the filename matches /album/purple-light, /album/advent, ...
 export default function AlbumDetails() {
+  const addAlbumToCart = useCart((cartState) => cartState.addAlbum);
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const [selectedFormat, setSelectedFormat] = useState("vinyl");
+  const [selectedFormat, setSelectedFormat] = useState<Format>("Vinyl");
 
   const album = albums.find((a) => a.id === id);
 
@@ -75,6 +74,18 @@ export default function AlbumDetails() {
     );
   }
 
+  function onAddToCart() {
+    if (!album) return;
+
+    const addedAlbum: CartItem = {
+      id: album.id,
+      quantity: 1,
+      format: selectedFormat,
+    };
+
+    addAlbumToCart(addedAlbum);
+  }
+
   const totalSeconds = album.tracks.reduce(
     (sum, track) => sum + track.durationSeconds,
     0,
@@ -90,27 +101,9 @@ export default function AlbumDetails() {
   );
   const purchaseBarBottom = insets.bottom + PURCHASE_BAR_MARGIN;
 
-  function onChangeFormat(newFormat: string) {
-    setSelectedFormat(newFormat.toLowerCase());
+  function onChangeFormat(newFormat: Format) {
+    setSelectedFormat(newFormat);
   }
-
-  const currentCart = useCart((cartState) => cartState.albumList);
-  const addAlbumToCart = useCart((cartState) => cartState.addAlbum);
-  const removeAlbumFromCart = useCart((cartState) => cartState.removeAlbum);
-
-  function onAddToCart(
-  ) {
-    const addedAlbum: CartAlbum = {
-      id: id,
-      name: album ? album.title : "",
-      cover: album?.cover as ImageProps["source"],
-      quantity: 1,
-      price: album?.priceCents,
-    };
-
-    addAlbumToCart(currentCart, addedAlbum);
-    console.log(addedAlbum)
-  };
 
   return (
     <View style={styles.screen}>
