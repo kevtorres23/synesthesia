@@ -11,7 +11,9 @@ export const colors = {
   slate700: "#334155",
   slate800: "#1E293B",
   slate900: "#0F172A",
+  rose50: "#FFF1F2",
   rose500: "#F43F5E",
+  rose600: "#E11D48",
   white: "#FFFFFF",
 } as const;
 

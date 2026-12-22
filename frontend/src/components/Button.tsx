@@ -4,11 +4,11 @@ import { colors, fonts } from "@/constants/theme";
 
 type ButtonProps = Omit<PressableProps, "children"> & {
   label: string;
-  variant?: "primary" | "ghost";
+  variant?: "primary" | "secondary" | "ghost";
 };
 
 // Pill button from the Figma "Button" component.
-// Figma also has Secondary and Outline types: add them here when a screen needs them.
+// Figma also has an Outline type: add it here when a screen needs it.
 export function Button({ label, variant = "primary", style, ...pressableProps }: ButtonProps) {
   return (
     <Pressable
@@ -16,12 +16,21 @@ export function Button({ label, variant = "primary", style, ...pressableProps }:
       style={(state) => [
         styles.container,
         variant === "primary" && styles.primary,
+        variant === "secondary" && styles.secondary,
         state.pressed && styles.pressed,
         typeof style === "function" ? style(state) : style,
       ]}
       {...pressableProps}
     >
-      <Text style={[styles.label, variant === "ghost" && styles.labelGhost]}>{label}</Text>
+      <Text
+        style={[
+          styles.label,
+          variant === "secondary" && styles.labelSecondary,
+          variant === "ghost" && styles.labelGhost,
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -37,6 +46,9 @@ const styles = StyleSheet.create({
   primary: {
     backgroundColor: colors.rose500,
   },
+  secondary: {
+    backgroundColor: colors.rose50,
+  },
   pressed: {
     opacity: 0.85,
   },
@@ -44,6 +56,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semiBold,
     fontSize: 16,
     color: colors.white,
+  },
+  labelSecondary: {
+    color: colors.rose600,
   },
   labelGhost: {
     color: colors.rose500,

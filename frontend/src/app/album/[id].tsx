@@ -18,6 +18,7 @@ import { albums, Format, formats } from "@/data/albums";
 import { formatDuration, formatPrice, formatTotalLength } from "@/utils/format";
 import { CartItem } from "@/utils/types";
 import { useCart } from "@/utils/cart-store";
+import { useToast } from "@/utils/toast-store";
 
 const SCREEN_PADDING = 25;
 const COVER_STACK_WIDTH = 340;
@@ -53,6 +54,7 @@ const grooves = [
 // Dynamic route: the [id] in the filename matches /album/purple-light, /album/advent, ...
 export default function AlbumDetails() {
   const addAlbumToCart = useCart((cartState) => cartState.addAlbum);
+  const showToast = useToast((toastState) => toastState.showToast);
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -84,6 +86,12 @@ export default function AlbumDetails() {
     };
 
     addAlbumToCart(addedAlbum);
+    showToast({
+      title: "Added to cart",
+      message: `${album.title} · ${selectedFormat}`,
+      actionLabel: "View cart",
+      onAction: () => router.navigate("/cart"),
+    });
   }
 
   const totalSeconds = album.tracks.reduce(
@@ -278,7 +286,6 @@ export default function AlbumDetails() {
           <Text style={styles.priceLabel}>Price</Text>
           <Text style={styles.priceValue}>{formatPrice(album.priceCents)}</Text>
         </View>
-        {/* TODO: actually add the album (with the chosen format) to the cart */}
         <Button label="Add to cart" onPress={onAddToCart} />
       </View>
     </View>
