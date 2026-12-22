@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { FilterTag } from "@/components/FilterTag";
+import { Toast } from "@/components/Toast";
 import { colors, fonts } from "@/constants/theme";
 import { albums, Format, formats } from "@/data/albums";
 import { formatDuration, formatPrice, formatTotalLength } from "@/utils/format";
@@ -25,6 +26,8 @@ const COVER_STACK_HEIGHT = 300;
 const VINYL_BORDER = 1;
 const PURCHASE_BAR_HEIGHT = 80;
 const PURCHASE_BAR_MARGIN = 16;
+const TOAST_GAP = 12;
+const TOAST_DURATION_MS = 2500;
 
 // Rings on the vinyl, from the outside in.
 const grooves = [
@@ -57,6 +60,18 @@ export default function AlbumDetails() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [selectedFormat, setSelectedFormat] = useState<Format>("Vinyl");
+  // What the toast says, or null when it's hidden. `key` changes on every tap,
+  // so tapping again re-mounts the toast and replays its entering animation.
+  const [toast, setToast] = useState<{ key: number; message: string } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear the pending timer if the user leaves the screen before it fires,
+  // so we never call setToast on an unmounted screen.
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    };
+  }, []);
 
   const album = albums.find((a) => a.id === id);
 
@@ -84,6 +99,21 @@ export default function AlbumDetails() {
     };
 
     addAlbumToCart(addedAlbum);
+    showToast(`${album.title} · ${selectedFormat}`);
+  }
+
+  function showToast(message: string) {
+    // Restart the countdown on every tap, so quick repeated taps don't hide
+    // the new toast early with the previous tap's timer.
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast((previous) => ({ key: (previous?.key ?? 0) + 1, message }));
+    toastTimer.current = setTimeout(() => setToast(null), TOAST_DURATION_MS);
+  }
+
+  function onViewCart() {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast(null);
+    router.navigate("/cart");
   }
 
   const totalSeconds = album.tracks.reduce(
@@ -273,12 +303,25 @@ export default function AlbumDetails() {
         </View>
       </ScrollView>
 
+      {toast && (
+        <Toast
+          key={toast.key}
+          title="Added to cart"
+          message={toast.message}
+          actionLabel="View cart"
+          onAction={onViewCart}
+          style={[
+            styles.toast,
+            { bottom: purchaseBarBottom + PURCHASE_BAR_HEIGHT + TOAST_GAP },
+          ]}
+        />
+      )}
+
       <View style={[styles.purchaseBar, { bottom: purchaseBarBottom }]}>
         <View style={styles.price}>
           <Text style={styles.priceLabel}>Price</Text>
           <Text style={styles.priceValue}>{formatPrice(album.priceCents)}</Text>
         </View>
-        {/* TODO: actually add the album (with the chosen format) to the cart */}
         <Button label="Add to cart" onPress={onAddToCart} />
       </View>
     </View>
@@ -493,6 +536,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.light,
     fontSize: 14,
     color: colors.slate400,
+  },
+
+  // "Added to cart" toast, floating just above the purchase bar.
+  toast: {
+    position: "absolute",
+    left: PURCHASE_BAR_MARGIN,
+    right: PURCHASE_BAR_MARGIN,
   },
 
   // Floating purchase bar, pinned to the bottom of the screen.
