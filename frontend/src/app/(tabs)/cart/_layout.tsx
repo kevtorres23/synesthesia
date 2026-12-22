@@ -7,6 +7,7 @@ export default function CartLayout() {
     <Stack>
       {/* The Cart screen draws its own top bar (back button, title, clear cart), as in Figma. */}
       <Stack.Screen name="index" options={{ headerShown: false, headerTitle: "Cart" }} />
+      <Stack.Screen name="checkout" options={{ headerShown: false, headerTitle: "Checkout" }} />
     </Stack>
   );
 }
