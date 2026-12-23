@@ -96,7 +96,7 @@ export default function Profile() {
 
       <View style={styles.identity}>
         <View style={styles.avatarRing}>
-          <Image source={user.avatar} style={styles.avatar} />
+          <Image source={selectedImage ? { uri: selectedImage } : user.avatar} style={styles.avatar} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Change profile picture"
