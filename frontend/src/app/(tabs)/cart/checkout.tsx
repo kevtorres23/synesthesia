@@ -1,10 +1,12 @@
 import { Image } from "expo-image";
 import { Redirect, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { CardBrand } from "@/components/CardBrand";
+import { PaymentError } from "@/components/PaymentError";
 import { colors, fonts } from "@/constants/theme";
 import { currentUser } from "@/data/user";
 import { useCart } from "@/utils/cart-store";
@@ -24,6 +26,11 @@ export default function Checkout() {
   const clearCart = useCart((state) => state.clearCart);
   const address = currentUser.shippingAddress;
   const card = useSelectedPaymentMethod();
+  // We store which card was declined, not just "it failed". Then the error
+  // goes away by itself when another card is picked on the sheet, with no
+  // useEffect to keep two pieces of state in sync.
+  const [declinedCardId, setDeclinedCardId] = useState<string | null>(null);
+  const paymentFailed = declinedCardId === card.id;
 
   // The Figma frame has no tab bar, and hiding it keeps the pay bar clear.
   useHideTabBar();
@@ -42,8 +49,17 @@ export default function Checkout() {
   const covers = [...new Map(lines.map((line) => [line.id, line.album])).values()];
   const thumbnails = covers.slice(0, MAX_THUMBNAILS);
 
-  // Fake payment until Stripe is set up: every payment succeeds.
+  // Fake payment until Stripe is set up: the Mastercard is always declined and
+  // the Visa always succeeds (a bit like Stripe's test card numbers).
   function onPay() {
+    // TODO: replace this with the result of Stripe's presentPaymentSheet().
+    // It resolves with an `error` (its `code` is "Failed" for a decline, or
+    // "Canceled" if the user closed the sheet, which shouldn't show this error).
+    if (card.id === "mastercard-5555") {
+      setDeclinedCardId(card.id);
+      return;
+    }
+
     // Placeholder order number: Supabase will create the real order.
     const orderNumber = `SY-${Math.floor(10000 + Math.random() * 90000)}`;
     // Order matters: first take Checkout off the cart stack (back to Cart),
@@ -122,7 +138,12 @@ export default function Checkout() {
             accessibilityRole="button"
             onPress={() => router.push("/cart/payment-method")}
             accessibilityLabel={`${card.brand} ending in ${card.last4}. Change payment method`}
-            style={({ pressed }) => [styles.card, styles.paymentCard, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.card,
+              styles.paymentCard,
+              paymentFailed && styles.paymentCardError,
+              pressed && styles.pressed,
+            ]}
           >
             <CardBrand brand={card.brand} />
             <View style={styles.cardInfo}>
@@ -133,6 +154,9 @@ export default function Checkout() {
             </View>
             <Image source={require("@/assets/images/chevron-right.svg")} style={styles.chevron} />
           </Pressable>
+          {paymentFailed && (
+            <PaymentError onChangePaymentMethod={() => router.push("/cart/payment-method")} />
+          )}
         </View>
 
         <View style={styles.summary}>
@@ -169,7 +193,7 @@ export default function Checkout() {
           <Text style={styles.payBarAmount}>{formatPrice(total)}</Text>
         </View>
         {/* TODO: pay with Stripe (PaymentSheet + a Supabase Edge Function) */}
-        <Button label="Pay now" onPress={onPay} />
+        <Button label={paymentFailed ? "Try again" : "Pay now"} onPress={onPay} />
       </View>
     </View>
   );
@@ -292,6 +316,10 @@ const styles = StyleSheet.create({
   },
   paymentCard: {
     alignItems: "center",
+  },
+  paymentCardError: {
+    borderWidth: 1.5,
+    borderColor: colors.rose500,
   },
   cardInfo: {
     flex: 1,
