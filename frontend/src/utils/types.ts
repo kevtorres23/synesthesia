@@ -7,3 +7,9 @@ export type CartItem = {
     format: Format,
     quantity: number,
 };
+
+export type WishlistItem = {
+    id: string,
+    /** Format selected on Album Details when the album was saved. */
+    format: Format,
+};
