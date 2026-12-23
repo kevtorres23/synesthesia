@@ -27,6 +27,8 @@ export type Album = {
   description: string;
   /** Integer cents (2999 = $29.99), like Stripe, to avoid floating-point rounding bugs. */
   priceCents: number;
+  /** Original price when the album is on sale, shown struck through. Unset = not on sale. */
+  compareAtPriceCents?: number;
   tracks: Track[];
   cover: ImageProps["source"];
 };
@@ -68,6 +70,7 @@ export const albums: Album[] = [
     description:
       "Night Arcade’s debut is a late-night drive through neon city lights: warm analog synths, pulsing drum machines and dreamy vocals. Pressed on 180g violet vinyl with a printed inner sleeve.",
     priceCents: 2999,
+    compareAtPriceCents: 3499,
     tracks: [
       t("Neon Drive", 4, 12),
       t("purple light", 3, 48),
@@ -112,6 +115,7 @@ export const albums: Album[] = [
     description:
       "A quartet recorded live to tape over two winter nights: long modal improvisations, brushed drums and a warm upright bass.",
     priceCents: 3299,
+    compareAtPriceCents: 3899,
     tracks: [
       t("First Candle", 6, 42),
       t("Advent", 8, 15),

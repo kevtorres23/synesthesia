@@ -19,6 +19,7 @@ import { formatDuration, formatPrice, formatTotalLength } from "@/utils/format";
 import { CartItem } from "@/utils/types";
 import { useCart } from "@/utils/cart-store";
 import { useToast } from "@/utils/toast-store";
+import { useWishlist } from "@/utils/wishlist-store";
 
 const SCREEN_PADDING = 25;
 const COVER_STACK_WIDTH = 340;
@@ -55,7 +56,12 @@ const grooves = [
 export default function AlbumDetails() {
   const addAlbumToCart = useCart((cartState) => cartState.addAlbum);
   const showToast = useToast((toastState) => toastState.showToast);
+  const toggleWishlist = useWishlist((wishlistState) => wishlistState.toggleAlbum);
   const { id } = useLocalSearchParams<{ id: string }>();
+  // Selecting a boolean means this screen only re-renders when this album's saved state changes.
+  const isWished = useWishlist((wishlistState) =>
+    wishlistState.items.some((item) => item.id === id),
+  );
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [selectedFormat, setSelectedFormat] = useState<Format>("Vinyl");
@@ -92,6 +98,22 @@ export default function AlbumDetails() {
       actionLabel: "View cart",
       onAction: () => router.navigate("/cart"),
     });
+  }
+
+  function onToggleWishlist() {
+    if (!album) return;
+
+    toggleWishlist(album.id, selectedFormat);
+    showToast(
+      isWished
+        ? { title: "Removed from wishlist", message: album.title }
+        : {
+            title: "Saved to wishlist",
+            message: `${album.title} · ${selectedFormat}`,
+            actionLabel: "View wishlist",
+            onAction: () => router.navigate("/wished"),
+          },
+    );
   }
 
   const totalSeconds = album.tracks.reduce(
@@ -143,17 +165,22 @@ export default function AlbumDetails() {
             />
           </Pressable>
           <Text style={styles.topBarTitle}>Album details</Text>
-          {/* TODO: add/remove from the wishlist once it's stored in Supabase */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Add to wishlist"
+            accessibilityLabel={isWished ? "Remove from wishlist" : "Add to wishlist"}
+            accessibilityState={{ selected: isWished }}
+            onPress={onToggleWishlist}
             style={({ pressed }) => [
               styles.iconButton,
               pressed && styles.pressed,
             ]}
           >
             <Image
-              source={require("@/assets/images/heart.svg")}
+              source={
+                isWished
+                  ? require("@/assets/images/heart-filled.svg")
+                  : require("@/assets/images/heart.svg")
+              }
               style={styles.icon}
             />
           </Pressable>
