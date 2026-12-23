@@ -41,6 +41,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         {/* Album Details covers the tab bar and draws its own top bar, as in Figma. */}
         <Stack.Screen name="album/[id]" options={{ headerShown: false }} />
+        {/* Same for the Payment successful screen. */}
+        <Stack.Screen name="order-success" options={{ headerShown: false }} />
       </Stack>
       {/* After the navigator, so the global toast is drawn above every screen. */}
       <Toaster />

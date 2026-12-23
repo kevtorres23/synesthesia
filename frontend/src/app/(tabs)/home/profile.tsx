@@ -18,6 +18,7 @@ import { FilterTag } from "@/components/FilterTag";
 import { colors, fonts } from "@/constants/theme";
 import { albums } from "@/data/albums";
 import { currentUser } from "@/data/user";
+import { useToast } from "@/utils/toast-store";
 
 const SCREEN_PADDING = 25;
 const AVATAR_RING_SIZE = 112;
@@ -31,6 +32,7 @@ export default function Profile() {
   // Stateful variables.
   const [isPickerLoading, setIsPickerLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState("");
+  const showToast = useToast((state) => state.showToast);
 
   const user = currentUser;
   const collection = albums.filter((album) =>
@@ -52,14 +54,15 @@ export default function Profile() {
         quality: 1,
       });
 
+      // Cancelling is a normal choice: keep the current avatar, no message.
       if (!result.canceled) {
-        console.log(result);
         setSelectedImage(result.assets[0].uri);
-      } else {
-        alert("No seleccionaste ninguna imagen");
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
+      showToast({
+        title: "Couldn't open your photos",
+        message: "Please try again.",
+      });
     } finally {
       setIsPickerLoading(false);
     }
@@ -96,7 +99,7 @@ export default function Profile() {
 
       <View style={styles.identity}>
         <View style={styles.avatarRing}>
-          <Image source={user.avatar} style={styles.avatar} />
+          <Image source={selectedImage ? { uri: selectedImage } : user.avatar} style={styles.avatar} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Change profile picture"

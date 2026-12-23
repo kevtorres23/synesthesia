@@ -16,44 +16,23 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { CartItem } from "@/components/CartItem";
 import { colors, fonts } from "@/constants/theme";
-import { albums } from "@/data/albums";
 import { useCart } from "@/utils/cart-store";
+import { pluralize, useCartSummary } from "@/utils/cart-summary";
 import { formatPrice } from "@/utils/format";
 
 const SCREEN_PADDING = 25;
 
-// Placeholder pricing rules until checkout runs through Stripe/Supabase.
-// 8% matches the Figma numbers ($5.76 of taxes on a $71.96 subtotal).
-const SHIPPING_CENTS = 499;
-const TAX_RATE = 0.08;
-
-function pluralize(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
-}
-
 export default function Cart() {
   const insets = useSafeAreaInsets();
-  const cartList = useCart((state) => state.albumList);
   const increaseQuantity = useCart((state) => state.increaseQuantity);
   const decreaseQuantity = useCart((state) => state.decreaseQuantity);
   const clearCart = useCart((state) => state.clearCart);
   const [promoCode, setPromoCode] = useState("");
-
-  // The store only keeps ids: join each line with the catalog to get the
-  // title, cover and price. Lines whose album no longer exists are skipped.
-  const lines = cartList.flatMap((item) => {
-    const album = albums.find((a) => a.id === item.id);
-    return album ? [{ ...item, album }] : [];
-  });
-
-  const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const subtotal = lines.reduce((sum, line) => sum + line.album.priceCents * line.quantity, 0);
-  const taxes = Math.round(subtotal * TAX_RATE);
-  const total = subtotal + SHIPPING_CENTS + taxes;
+  const { lines, itemCount, subtotal, shipping, taxes, total } = useCartSummary();
 
   const summaryRows = [
     { label: `Subtotal (${pluralize(itemCount, "item")})`, value: subtotal },
-    { label: "Shipping", value: SHIPPING_CENTS },
+    { label: "Shipping", value: shipping },
     { label: "Taxes", value: taxes },
   ];
 
@@ -157,8 +136,11 @@ export default function Cart() {
             </View>
           </View>
 
-          {/* TODO: navigate to the Checkout screen (Figma frame 45:210) once it's built */}
-          <Button label={`Checkout · ${formatPrice(total)}`} style={styles.checkout} />
+          <Button
+            label={`Checkout · ${formatPrice(total)}`}
+            style={styles.checkout}
+            onPress={() => router.push("/cart/checkout")}
+          />
         </>
       )}
     </ScrollView>

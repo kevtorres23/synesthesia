@@ -11,6 +11,27 @@ export type UserProfile = {
   stats: { albums: number; wishlist: number; orders: number };
   favoriteGenres: string[];
   collectionIds: string[]; // album ids from src/data/albums.ts
+  shippingAddress: ShippingAddress;
+  /** Saved cards. The first one is the default. */
+  paymentMethods: PaymentMethod[];
+};
+
+// Taken from the Figma "Checkout" and "Payment Sheet" frames. The address will
+// live in Supabase and the cards in Stripe: the app only ever sees a card's
+// brand, last 4 digits and expiry, never the full number.
+export type ShippingAddress = {
+  name: string;
+  line1: string;
+  cityLine: string;
+  phone: string;
+};
+
+export type PaymentMethod = {
+  id: string; // will be the Stripe PaymentMethod id (pm_...)
+  brand: "Visa" | "Mastercard";
+  last4: string;
+  expMonth: number;
+  expYear: number;
 };
 
 export const currentUser: UserProfile = {
@@ -21,4 +42,14 @@ export const currentUser: UserProfile = {
   stats: { albums: 24, wishlist: 12, orders: 5 },
   favoriteGenres: ["Electro", "Jazz", "Indie", "Lo-fi"],
   collectionIds: ["purple-light", "horizon"],
+  shippingAddress: {
+    name: "Sandra Ortiz",
+    line1: "742 Evergreen Terrace, Apt 3B",
+    cityLine: "Austin, TX 78701 · United States",
+    phone: "+1 512 555 0142",
+  },
+  paymentMethods: [
+    { id: "visa-4242", brand: "Visa", last4: "4242", expMonth: 8, expYear: 2028 },
+    { id: "mastercard-5555", brand: "Mastercard", last4: "5555", expMonth: 11, expYear: 2027 },
+  ],
 };
