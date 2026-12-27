@@ -12,7 +12,7 @@ export type UserProfile = {
   favoriteGenres: string[];
   collectionIds: string[]; // album ids from src/data/albums.ts
   shippingAddress: ShippingAddress;
-  /** Saved cards. The first one is the default. */
+  /* Saved cards. The first one is the default. */
   paymentMethods: PaymentMethod[];
 };
 
@@ -37,17 +37,20 @@ export type PaymentMethod = {
 export const currentUser: UserProfile = {
   name: "Sandra Méndez",
   handle: "sandra.torres",
-  memberSince: 2024,
+  memberSince: 2024, // Obtainable with SQL queries.
   avatar: require("@/assets/images/profile-avatar-large.png"),
-  stats: { albums: 24, wishlist: 12, orders: 5 },
-  favoriteGenres: ["Electro", "Jazz", "Indie", "Lo-fi"],
+  stats: { albums: 24, wishlist: 12, orders: 5 }, // Obtainable with SQL queries.
+  favoriteGenres: ["Electro", "Jazz", "Indie", "Lo-fi"], // Obtainable with SQL queries.
+  // Separate table.
   collectionIds: ["purple-light", "horizon"],
+  // Separate table.
   shippingAddress: {
     name: "Sandra Ortiz",
     line1: "742 Evergreen Terrace, Apt 3B",
     cityLine: "Austin, TX 78701 · United States",
     phone: "+1 512 555 0142",
   },
+  // For what I know, this data is not handled by Synesthesia, but by the payment gateway.
   paymentMethods: [
     { id: "visa-4242", brand: "Visa", last4: "4242", expMonth: 8, expYear: 2028 },
     { id: "mastercard-5555", brand: "Mastercard", last4: "5555", expMonth: 11, expYear: 2027 },
