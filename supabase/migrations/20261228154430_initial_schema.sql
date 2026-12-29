@@ -22,6 +22,7 @@ CREATE TABLE "public"."album_style" (
   "album_id"   bigint                   NOT NULL,
   "style_id"   bigint                   NOT NULL,
   CONSTRAINT "album_style_pkey" PRIMARY KEY (id)
+  CONSTRAINT "album_style_non_duplicate" UNIQUE (album_id, style_id),
 );
 
 ALTER TABLE "public"."album_style"
@@ -34,8 +35,8 @@ CREATE TABLE "public"."album" (
   "artist"                 text                     NOT NULL,
   "year"                   smallint                 NOT NULL,
   "description"            text                     NOT NULL,
-  "price_cents"            smallint                 NOT NULL,
-  "compare_at_price_cents" smallint,
+  "price_cents"            bigint                 NOT NULL,
+  "compare_at_price_cents" bigint,
   "genre_id"                  bigint                     NOT NULL,
   "cover_path"             text                     NOT NULL,
   CONSTRAINT "album_pkey" PRIMARY KEY (id)
