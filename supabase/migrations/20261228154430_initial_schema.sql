@@ -36,7 +36,7 @@ CREATE TABLE "public"."album" (
   "description"            text                     NOT NULL,
   "price_cents"            smallint                 NOT NULL,
   "compare_at_price_cents" smallint,
-  "genre"                  text                     NOT NULL,
+  "genre_id"                  bigint                     NOT NULL,
   "cover_path"             text                     NOT NULL,
   CONSTRAINT "album_pkey" PRIMARY KEY (id)
 );
@@ -213,6 +213,9 @@ REVOKE ALL ON SEQUENCE "public"."wishlist_item_id_seq" FROM "anon";
 REVOKE ALL ON SEQUENCE "public"."wishlist_item_id_seq" FROM "authenticated";
 
 REVOKE ALL ON SEQUENCE "public"."wishlist_item_id_seq" FROM "service_role";
+
+ALTER TABLE "public".album
+  ADD CONSTRAINT "album_genre_id_fkey" FOREIGN KEY (genre_id) REFERENCES public.genre(id) ON UPDATE CASCADE ON DELETE CASCADE;
 
 ALTER TABLE "public"."album_style"
   ADD CONSTRAINT "album_style_album_id_fkey" FOREIGN KEY (album_id) REFERENCES public.album(id) ON UPDATE CASCADE ON DELETE CASCADE;

@@ -6,6 +6,9 @@ CREATE TABLE "public"."genre" (
     CONSTRAINT "genre_pkey" PRIMARY KEY (id)
 );
 
+ALTER TABLE "public".genre
+    ENABLE ROW LEVEL SECURITY;
+
 GRANT
 SELECT
     ON public.genre TO anon,
