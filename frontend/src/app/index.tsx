@@ -34,9 +34,9 @@ export default function Initial() {
           Hidden gems for music lovers like you. Discover it all!
         </Text>
 
-        {/* `replace` so the back gesture on Home doesn't return to this welcome screen */}
-        <Link href="/home" replace asChild>
-          <Button label="Entrar a la app" />
+        {/* No `replace`: the back button on Log In returns to this welcome screen */}
+        <Link href="/log-in" asChild>
+          <Button label="Get started" />
         </Link>
       </View>
     </View>

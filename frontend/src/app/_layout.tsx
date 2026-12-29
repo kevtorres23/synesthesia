@@ -37,6 +37,9 @@ export default function RootLayout() {
     <View style={styles.root}>
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false, headerTitle: "Inicio" }} />
+        {/* The auth screens draw their own top bar, as in Figma. */}
+        <Stack.Screen name="log-in" options={{ headerShown: false }} />
+        <Stack.Screen name="sign-up" options={{ headerShown: false }} />
         {/* Hide the header from the tab pages*/}
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         {/* Album Details covers the tab bar and draws its own top bar, as in Figma. */}
