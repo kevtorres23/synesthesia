@@ -18,6 +18,17 @@ export function formatDuration(totalSeconds: number): string {
 const monthDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 const dayOnly = new Intl.DateTimeFormat("en-US", { day: "numeric" });
 
+const fullDate = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
+/** → "Dec 17, 2026", in the phone's time zone */
+export function formatDate(date: Date): string {
+  return fullDate.format(date);
+}
+
 /** Dec 22 + Dec 24 → "Dec 22–24", Dec 31 + Jan 2 → "Dec 31–Jan 2" */
 export function formatDateRange(from: Date, to: Date): string {
   const sameMonth = from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear();

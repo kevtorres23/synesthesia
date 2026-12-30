@@ -17,6 +17,7 @@ import { Button } from "@/components/Button";
 import { FilterTag } from "@/components/FilterTag";
 import { colors, fonts } from "@/constants/theme";
 import { collection } from "@/data/collection";
+import { orders } from "@/data/orders";
 import { currentUser } from "@/data/user";
 import { useToast } from "@/utils/toast-store";
 
@@ -36,10 +37,10 @@ export default function Profile() {
   const showToast = useToast((state) => state.showToast);
 
   const user = currentUser;
-  const stats = [
+  const stats: StatProps[] = [
     { label: "Albums", value: collection.length },
     { label: "Wishlist", value: user.stats.wishlist },
-    { label: "Orders", value: user.stats.orders },
+    { label: "Orders", value: orders.length, onPress: () => router.push("/home/orders") },
   ];
 
   // TODO(Kevin): profile picture picker flow.
@@ -130,10 +131,7 @@ export default function Profile() {
         {stats.map((stat, index) => (
           <Fragment key={stat.label}>
             {index > 0 && <View style={styles.divider} />}
-            <View style={styles.stat}>
-              <Text style={styles.statValue}>{stat.value}</Text>
-              <Text style={styles.statLabel}>{stat.label}</Text>
-            </View>
+            <Stat {...stat} />
           </Fragment>
         ))}
       </View>
@@ -169,6 +167,36 @@ export default function Profile() {
       {/* TODO: sign out with Supabase auth */}
       <Button label="Log out" variant="ghost" />
     </ScrollView>
+  );
+}
+
+type StatProps = {
+  label: string;
+  value: number;
+  /** Makes the stat a button. */
+  onPress?: () => void;
+};
+
+function Stat({ label, value, onPress }: StatProps) {
+  const content = (
+    <>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </>
+  );
+
+  if (!onPress) return <View style={styles.stat}>{content}</View>;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+      onPress={onPress}
+      hitSlop={8}
+      style={({ pressed }) => [styles.stat, pressed && styles.pressed]}
+    >
+      {content}
+    </Pressable>
   );
 }
 

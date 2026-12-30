@@ -7,6 +7,7 @@ export default function RootLayout() {
       {/* The Profile screen draws its own top bar (title + back button), as in Figma. */}
       <Stack.Screen name="profile" options={{headerShown: false, headerTitle: "Profile"}}/>
       <Stack.Screen name="collection" options={{ headerShown: false, headerTitle: "My collection" }} />
+      <Stack.Screen name="orders" options={{ headerShown: false, headerTitle: "My orders" }} />
     </Stack>
   );
 }

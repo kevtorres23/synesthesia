@@ -8,7 +8,7 @@ export type UserProfile = {
   handle: string;
   memberSince: number;
   avatar: ImageProps["source"];
-  stats: { wishlist: number; orders: number };
+  stats: { wishlist: number };
   favoriteGenres: string[];
   shippingAddress: ShippingAddress;
   /* Saved cards. The first one is the default. */
@@ -44,7 +44,7 @@ export const currentUser: UserProfile = {
   handle: "sandra.torres",
   memberSince: 2024, // Obtainable with SQL queries.
   avatar: require("@/assets/images/profile-avatar-large.png"),
-  stats: { wishlist: 12, orders: 5 }, // Obtainable with SQL queries.
+  stats: { wishlist: 12 }, // Obtainable with SQL queries.
   favoriteGenres: ["Electro", "Jazz", "Indie", "Lo-fi"], // Obtainable with SQL queries.
   // Separate table.
   shippingAddress: {
