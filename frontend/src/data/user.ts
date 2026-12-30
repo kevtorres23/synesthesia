@@ -8,9 +8,8 @@ export type UserProfile = {
   handle: string;
   memberSince: number;
   avatar: ImageProps["source"];
-  stats: { albums: number; wishlist: number; orders: number };
+  stats: { wishlist: number; orders: number };
   favoriteGenres: string[];
-  collectionIds: string[]; // album ids from src/data/albums.ts
   shippingAddress: ShippingAddress;
   /* Saved cards. The first one is the default. */
   paymentMethods: PaymentMethod[];
@@ -45,10 +44,8 @@ export const currentUser: UserProfile = {
   handle: "sandra.torres",
   memberSince: 2024, // Obtainable with SQL queries.
   avatar: require("@/assets/images/profile-avatar-large.png"),
-  stats: { albums: 24, wishlist: 12, orders: 5 }, // Obtainable with SQL queries.
+  stats: { wishlist: 12, orders: 5 }, // Obtainable with SQL queries.
   favoriteGenres: ["Electro", "Jazz", "Indie", "Lo-fi"], // Obtainable with SQL queries.
-  // Separate table.
-  collectionIds: ["purple-light", "horizon"],
   // Separate table.
   shippingAddress: {
     name: "Sandra Ortiz",

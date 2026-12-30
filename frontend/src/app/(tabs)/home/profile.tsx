@@ -16,7 +16,7 @@ import { AlbumCard } from "@/components/AlbumCard";
 import { Button } from "@/components/Button";
 import { FilterTag } from "@/components/FilterTag";
 import { colors, fonts } from "@/constants/theme";
-import { albums } from "@/data/albums";
+import { collection } from "@/data/collection";
 import { currentUser } from "@/data/user";
 import { useToast } from "@/utils/toast-store";
 
@@ -25,6 +25,7 @@ const AVATAR_RING_SIZE = 112;
 const AVATAR_RING_BORDER = 3;
 const AVATAR_SIZE = 98;
 const EDIT_BADGE_SIZE = 34;
+const COLLECTION_PREVIEW_COUNT = 2;
 
 export default function Profile() {
   const insets = useSafeAreaInsets();
@@ -35,11 +36,8 @@ export default function Profile() {
   const showToast = useToast((state) => state.showToast);
 
   const user = currentUser;
-  const collection = albums.filter((album) =>
-    user.collectionIds.includes(album.id),
-  );
   const stats = [
-    { label: "Albums", value: user.stats.albums },
+    { label: "Albums", value: collection.length },
     { label: "Wishlist", value: user.stats.wishlist },
     { label: "Orders", value: user.stats.orders },
   ];
@@ -152,12 +150,15 @@ export default function Profile() {
       </View>
 
       <View style={styles.section}>
-        {/* TODO: navigate to the full collection screen once it exists */}
-        <SectionHeader title="My collection" actionLabel="See all" />
+        <SectionHeader
+          title="My collection"
+          actionLabel="See all"
+          onActionPress={() => router.push("/home/collection")}
+        />
         <View style={styles.collectionRow}>
-          {collection.map((album) => (
+          {collection.slice(0, COLLECTION_PREVIEW_COUNT).map(({ album, format }) => (
             <AlbumCard
-              key={album.id}
+              key={`${album.id}-${format}`}
               album={album}
               style={styles.collectionCard}
             />
