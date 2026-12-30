@@ -44,7 +44,7 @@ FROM
              'Hazy guitars and layered vocals that sound like the last hour of a summer day. Sienna Kade''s most intimate record.'),
             ('KICK IT!!!', 'Oskar Wren', 2024, 'Electro', 2299, NULL, 'kick-it.jpg',
              'Peak-time house built for the dancefloor: chopped vocals, rolling basslines and a kick drum that never lets up.'),
-            ('not done yet', 'LUCAS', 2015, 'Hip Hop', 2299, NULL, 'not-done-yet.jpg',
+            ('not done yet', 'LUCAS', 2015, 'Hip-hop', 2299, NULL, 'not-done-yet.jpg',
              'A thought-provoking album that immerses listeners into mature, socially relevant topics like capitalism, injustice, and global hunger.')
     ) AS v (title, artist, year, genre, price_cents, compare_at_price_cents, cover_path, description)
     LEFT JOIN public.genre AS g ON g.name = v.genre;
