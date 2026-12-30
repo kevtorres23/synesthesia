@@ -1,21 +1,27 @@
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import { Button } from "@/components/Button";
 import { FilterTag } from "@/components/FilterTag";
 import { ScreenTopBar } from "@/components/ScreenTopBar";
 import { colors, fonts } from "@/constants/theme";
-import { favoriteGenreOptions, type FavoriteGenre } from "@/data/favorite-genres";
+import {
+  favoriteGenreOptions,
+  type FavoriteGenre,
+} from "@/data/favorite-genres";
 import { pluralize } from "@/utils/cart-summary";
 import { useFavoriteGenres } from "@/utils/favorite-genres-store";
 import { useHideTabBar } from "@/utils/tab-bar";
+import { supabase } from "@/utils/supabase/supabase-client";
+import type { Tables } from "@/utils/database.types";
 
 const SCREEN_PADDING = 25;
 const SAVE_BAR_HEIGHT = 80;
 const SAVE_BAR_MARGIN = 16;
+
+type Genre = Pick<Tables<"genre">, "id" | "name">;
 
 export default function FavoriteGenres() {
   const insets = useSafeAreaInsets();
@@ -23,13 +29,36 @@ export default function FavoriteGenres() {
   const saveGenres = useFavoriteGenres((state) => state.saveGenres);
   // A draft copy: the store only changes on Save, so going back discards it.
   const [selected, setSelected] = useState(savedGenres);
+  const [genres, setGenres] = useState<Genre[]>([]);
+
+  useEffect(() => {
+    async function loadAllGenres() {
+      const { data, error } = await supabase
+        .from("genre")
+        .select("id, name")
+        .order("name");
+
+      if (error) {
+        console.error("Could not load the genres:", error.message);
+        return;
+      }
+
+      setGenres(data);
+    }
+
+    /* TODO: Fetch the logged user's favorite genres and save it in a savedGenres variable.*/
+
+    loadAllGenres();
+  }, []);
 
   // The Figma frame has no tab bar, and hiding it keeps the save bar clear.
   useHideTabBar();
 
   function toggleGenre(genre: FavoriteGenre) {
     setSelected((current) =>
-      current.includes(genre) ? current.filter((item) => item !== genre) : [...current, genre],
+      current.includes(genre)
+        ? current.filter((item) => item !== genre)
+        : [...current, genre],
     );
   }
 
@@ -39,7 +68,8 @@ export default function FavoriteGenres() {
   }
 
   // Android already pads the bottom safe area for tab screens; iOS doesn't.
-  const saveBarBottom = (Platform.OS === "ios" ? insets.bottom : 0) + SAVE_BAR_MARGIN;
+  const saveBarBottom =
+    (Platform.OS === "ios" ? insets.bottom : 0) + SAVE_BAR_MARGIN;
 
   return (
     <View style={styles.screen}>
@@ -61,16 +91,18 @@ export default function FavoriteGenres() {
 
         <View style={styles.heading}>
           <Text style={styles.title}>What do you love listening to?</Text>
-          <Text style={styles.subtitle}>Your picks show up on your profile.</Text>
+          <Text style={styles.subtitle}>
+            Your picks show up on your profile.
+          </Text>
         </View>
 
         <View style={styles.tags}>
-          {favoriteGenreOptions.map((genre) => (
+          {genres.map((genre) => (
             <FilterTag
-              key={genre}
-              label={genre}
-              selected={selected.includes(genre)}
-              onPress={() => toggleGenre(genre)}
+              key={genre.id}
+              label={genre.name}
+              selected={selected.includes("Alternative")} /* TODO: it should include genre.name */
+              onPress={() => toggleGenre("Ambient")} /* Here too */
             />
           ))}
         </View>
@@ -79,7 +111,9 @@ export default function FavoriteGenres() {
       <View style={[styles.saveBar, { bottom: saveBarBottom }]}>
         <View style={styles.saveBarCount}>
           <Text style={styles.saveBarLabel}>Selected</Text>
-          <Text style={styles.saveBarValue}>{pluralize(selected.length, "genre")}</Text>
+          <Text style={styles.saveBarValue}>
+            {pluralize(selected.length, "genre")}
+          </Text>
         </View>
         <Button label="Save" onPress={onSave} />
       </View>
