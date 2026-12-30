@@ -21,9 +21,15 @@ export type UserProfile = {
 // brand, last 4 digits and expiry, never the full number.
 export type ShippingAddress = {
   name: string;
-  line1: string;
-  cityLine: string;
   phone: string;
+  line1: string;
+  /** Apartment, suite or floor. */
+  line2?: string;
+  city: string;
+  /** State or province. */
+  region: string;
+  postalCode: string;
+  country: string;
 };
 
 export type PaymentMethod = {
@@ -46,9 +52,13 @@ export const currentUser: UserProfile = {
   // Separate table.
   shippingAddress: {
     name: "Sandra Ortiz",
-    line1: "742 Evergreen Terrace, Apt 3B",
-    cityLine: "Austin, TX 78701 · United States",
     phone: "+1 512 555 0142",
+    line1: "742 Evergreen Terrace",
+    line2: "Apt 3B",
+    city: "Austin",
+    region: "TX",
+    postalCode: "78701",
+    country: "United States",
   },
   // For what I know, this data is not handled by Synesthesia, but by the payment gateway.
   paymentMethods: [

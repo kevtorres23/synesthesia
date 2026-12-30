@@ -27,3 +27,18 @@ export function validateNewPassword(password: string) {
 export function validateRequiredPassword(password: string) {
   return password ? undefined : "Enter your password";
 }
+
+/** For fields that only need to be filled in, e.g. "Enter your city". */
+export function validateRequired(value: string, message: string) {
+  return value.trim() ? undefined : message;
+}
+
+// Loose on purpose, like the email check: formats change between countries, so
+// this only looks for 7 to 15 digits (15 is the international maximum).
+export function validatePhone(phone: string) {
+  const digitCount = phone.replace(/\D/g, "").length;
+  const hasOnlyPhoneCharacters = /^[\d\s()+.-]+$/.test(phone.trim());
+  return hasOnlyPhoneCharacters && digitCount >= 7 && digitCount <= 15
+    ? undefined
+    : "Enter a valid phone number";
+}

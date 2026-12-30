@@ -6,7 +6,7 @@ import { colors, fonts } from "@/constants/theme";
 
 type TextFieldProps = Omit<TextInputProps, "style"> & {
   label: string;
-  icon: ImageProps["source"];
+  icon?: ImageProps["source"];
   /** Hint below the input. Hidden while there is an error. */
   helper?: string;
   /** Validation message. Also turns the border rose. */
@@ -35,7 +35,7 @@ export function TextField({
       <Text style={styles.label}>{label}</Text>
 
       <View style={[styles.field, !!error && styles.fieldError, isFocused && styles.fieldFocused]}>
-        <Image source={icon} style={styles.icon} />
+        {icon && <Image source={icon} style={styles.icon} />}
         <TextInput
           accessibilityLabel={label}
           // Reads the hint or error along with the field.

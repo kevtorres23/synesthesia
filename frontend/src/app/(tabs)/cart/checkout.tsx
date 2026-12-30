@@ -8,7 +8,7 @@ import { Button } from "@/components/Button";
 import { CardBrand } from "@/components/CardBrand";
 import { PaymentError } from "@/components/PaymentError";
 import { colors, fonts } from "@/constants/theme";
-import { currentUser } from "@/data/user";
+import { useAddress } from "@/utils/address-store";
 import { useCart } from "@/utils/cart-store";
 import { pluralize, useCartSummary } from "@/utils/cart-summary";
 import { formatPrice } from "@/utils/format";
@@ -24,7 +24,7 @@ export default function Checkout() {
   const insets = useSafeAreaInsets();
   const { lines, itemCount, subtotal, shipping, taxes, total } = useCartSummary();
   const clearCart = useCart((state) => state.clearCart);
-  const address = currentUser.shippingAddress;
+  const address = useAddress((state) => state.address);
   const card = useSelectedPaymentMethod();
   // We store which card was declined, not just "it failed". Then the error
   // goes away by itself when another card is picked on the sheet, with no
@@ -108,8 +108,12 @@ export default function Checkout() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Shipping address</Text>
-            {/* TODO: edit the address once it's stored in Supabase */}
-            <Pressable accessibilityRole="button" accessibilityLabel="Edit shipping address" hitSlop={8}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Edit shipping address"
+              onPress={() => router.push("/cart/edit-address")}
+              hitSlop={8}
+            >
               {({ pressed }) => <Text style={[styles.link, pressed && styles.pressed]}>Edit</Text>}
             </Pressable>
           </View>
@@ -119,8 +123,12 @@ export default function Checkout() {
             </View>
             <View style={styles.address}>
               <Text style={styles.cardTitle}>{address.name}</Text>
-              <Text style={styles.addressLine}>{address.line1}</Text>
-              <Text style={styles.addressLine}>{address.cityLine}</Text>
+              <Text style={styles.addressLine}>
+                {address.line2 ? `${address.line1}, ${address.line2}` : address.line1}
+              </Text>
+              <Text style={styles.addressLine}>
+                {address.city}, {address.region} {address.postalCode} · {address.country}
+              </Text>
               <Text style={styles.addressLine}>{address.phone}</Text>
             </View>
           </View>
