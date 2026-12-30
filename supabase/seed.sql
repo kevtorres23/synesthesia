@@ -5,37 +5,8 @@
 -- generates the ids. The LEFT JOINs are deliberate: a misspelled name produces a
 -- NULL id, which fails the NOT NULL constraint instead of silently skipping the row.
 
-INSERT INTO
-    public.genre (name)
-VALUES
-    ('Pop'),
-    ('Synthpop'),
-    ('Neo-Psychedelia'),
-    ('Rap'),
-    ('Hip Hop'),
-    ('Indie Rock'),
-    ('Rock'),
-    ('Jazz'),
-    ('Electro');
-
-INSERT INTO
-    public.style (name)
-VALUES
-    ('Introspective'),
-    ('Loud'),
-    ('Existential'),
-    ('Sadness'),
-    ('Alternative'),
-    ('Rock'),
-    ('Indie'),
-    ('Electronic'),
-    ('Synthwave'),
-    ('Pop'),
-    ('Singer-songwriter'),
-    ('Jazz'),
-    ('Modal'),
-    ('Dream pop'),
-    ('House');
+-- Genres and styles are not here: the necessary_data migration inserts them,
+-- because production needs them too.
 
 -- cover_path is the file's path inside a Storage bucket (not created yet).
 INSERT INTO
@@ -72,7 +43,9 @@ FROM
             ('horizon', 'Sienna Kade', 2020, 'Pop', 2599, NULL, 'horizon.jpg',
              'Hazy guitars and layered vocals that sound like the last hour of a summer day. Sienna Kade''s most intimate record.'),
             ('KICK IT!!!', 'Oskar Wren', 2024, 'Electro', 2299, NULL, 'kick-it.jpg',
-             'Peak-time house built for the dancefloor: chopped vocals, rolling basslines and a kick drum that never lets up.')
+             'Peak-time house built for the dancefloor: chopped vocals, rolling basslines and a kick drum that never lets up.'),
+            ('not done yet', 'LUCAS', 2015, 'Hip Hop', 2299, NULL, 'not-done-yet.jpg',
+             'A thought-provoking album that immerses listeners into mature, socially relevant topics like capitalism, injustice, and global hunger.')
     ) AS v (title, artist, year, genre, price_cents, compare_at_price_cents, cover_path, description)
     LEFT JOIN public.genre AS g ON g.name = v.genre;
 
@@ -97,7 +70,9 @@ FROM
             ('horizon', 'Pop'),
             ('horizon', 'Dream pop'),
             ('KICK IT!!!', 'Electronic'),
-            ('KICK IT!!!', 'House')
+            ('KICK IT!!!', 'House'),
+            ('not done yet', 'Existential'),
+            ('not done yet', 'Alternative')
     ) AS v (album, style)
     LEFT JOIN public.album AS a ON a.title = v.album
     LEFT JOIN public.style AS s ON s.name = v.style;
@@ -157,6 +132,13 @@ FROM
             ('KICK IT!!!', 3, 'Strobe', 363),
             ('KICK IT!!!', 4, 'Bassline Theory', 344),
             ('KICK IT!!!', 5, '4AM', 387),
-            ('KICK IT!!!', 6, 'Afterparty', 319)
+            ('KICK IT!!!', 6, 'Afterparty', 319),
+
+            ('not done yet', 1, 'Price Tag Soul', 201),
+            ('not done yet', 2, 'Empty Plates', 234),
+            ('not done yet', 3, 'Boardroom Prayers', 218),
+            ('not done yet', 4, 'Whose Justice', 252),
+            ('not done yet', 5, 'Breadline', 187),
+            ('not done yet', 6, 'not done yet', 276)
     ) AS v (album, position, title, duration_seconds)
     LEFT JOIN public.album AS a ON a.title = v.album;
