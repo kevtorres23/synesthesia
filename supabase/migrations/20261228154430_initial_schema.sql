@@ -22,7 +22,6 @@ CREATE TABLE "public"."album_style" (
   "album_id"   bigint                   NOT NULL,
   "style_id"   bigint                   NOT NULL,
   CONSTRAINT "album_style_pkey" PRIMARY KEY (id)
-  CONSTRAINT "album_style_non_duplicate" UNIQUE (album_id, style_id),
 );
 
 ALTER TABLE "public"."album_style"
@@ -35,9 +34,9 @@ CREATE TABLE "public"."album" (
   "artist"                 text                     NOT NULL,
   "year"                   smallint                 NOT NULL,
   "description"            text                     NOT NULL,
-  "price_cents"            bigint                 NOT NULL,
-  "compare_at_price_cents" bigint,
-  "genre_id"                  bigint                     NOT NULL,
+  "price_cents"            smallint                 NOT NULL,
+  "compare_at_price_cents" smallint,
+  "genre"                  text                     NOT NULL,
   "cover_path"             text                     NOT NULL,
   CONSTRAINT "album_pkey" PRIMARY KEY (id)
 );
@@ -214,9 +213,6 @@ REVOKE ALL ON SEQUENCE "public"."wishlist_item_id_seq" FROM "anon";
 REVOKE ALL ON SEQUENCE "public"."wishlist_item_id_seq" FROM "authenticated";
 
 REVOKE ALL ON SEQUENCE "public"."wishlist_item_id_seq" FROM "service_role";
-
-ALTER TABLE "public".album
-  ADD CONSTRAINT "album_genre_id_fkey" FOREIGN KEY (genre_id) REFERENCES public.genre(id) ON UPDATE CASCADE ON DELETE CASCADE;
 
 ALTER TABLE "public"."album_style"
   ADD CONSTRAINT "album_style_album_id_fkey" FOREIGN KEY (album_id) REFERENCES public.album(id) ON UPDATE CASCADE ON DELETE CASCADE;
