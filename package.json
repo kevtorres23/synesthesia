@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "gen:types": "supabase gen types typescript > frontend/src/utils/database.types.ts"
+  },
   "devDependencies": {
     "supabase": "^3.8.0"
   }
