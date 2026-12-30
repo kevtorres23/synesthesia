@@ -19,6 +19,7 @@ import { colors, fonts } from "@/constants/theme";
 import { collection } from "@/data/collection";
 import { orders } from "@/data/orders";
 import { currentUser } from "@/data/user";
+import { useFavoriteGenres } from "@/utils/favorite-genres-store";
 import { useToast } from "@/utils/toast-store";
 
 const SCREEN_PADDING = 25;
@@ -35,6 +36,8 @@ export default function Profile() {
   const [isPickerLoading, setIsPickerLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState("");
   const showToast = useToast((state) => state.showToast);
+
+  const favoriteGenres = useFavoriteGenres((state) => state.genres);
 
   const user = currentUser;
   const stats: StatProps[] = [
@@ -137,13 +140,20 @@ export default function Profile() {
       </View>
 
       <View style={styles.section}>
-        {/* TODO: open a genre picker once favorite genres are stored in Supabase */}
-        <SectionHeader title="Favorite genres" actionLabel="Edit" />
+        <SectionHeader
+          title="Favorite genres"
+          actionLabel="Edit"
+          onActionPress={() => router.push("/home/favorite-genres")}
+        />
         <View style={styles.tags}>
-          {user.favoriteGenres.map((genre) => (
+          {favoriteGenres.map((genre) => (
             <FilterTag key={genre} label={genre} selected />
           ))}
-          <FilterTag label="+ Add" />
+          <FilterTag
+            label="+ Add"
+            accessibilityLabel="Add favorite genres"
+            onPress={() => router.push("/home/favorite-genres")}
+          />
         </View>
       </View>
 

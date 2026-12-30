@@ -8,6 +8,7 @@ export default function RootLayout() {
       <Stack.Screen name="profile" options={{headerShown: false, headerTitle: "Profile"}}/>
       <Stack.Screen name="collection" options={{ headerShown: false, headerTitle: "My collection" }} />
       <Stack.Screen name="orders" options={{ headerShown: false, headerTitle: "My orders" }} />
+      <Stack.Screen name="favorite-genres" options={{ headerShown: false, headerTitle: "Favorite genres" }} />
     </Stack>
   );
 }

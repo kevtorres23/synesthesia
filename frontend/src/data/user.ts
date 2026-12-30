@@ -1,5 +1,7 @@
 import type { ImageProps } from "expo-image";
 
+import type { FavoriteGenre } from "@/data/favorite-genres";
+
 // Placeholder signed-in user, taken from the Figma "User Profile" frame.
 // This will come from Supabase auth + a profiles table once the backend is set up.
 
@@ -9,7 +11,7 @@ export type UserProfile = {
   memberSince: number;
   avatar: ImageProps["source"];
   stats: { wishlist: number };
-  favoriteGenres: string[];
+  favoriteGenres: FavoriteGenre[];
   shippingAddress: ShippingAddress;
   /* Saved cards. The first one is the default. */
   paymentMethods: PaymentMethod[];
